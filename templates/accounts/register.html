@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Register — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="bg-primary text-white p-4 text-center">
+                    <h3 class="fw-bold mb-1"><i class="bi bi-person-plus me-2"></i>Create Student Account</h3>
+                    <p class="text-white-50 mb-0">Join TeamForge to form teams, discover hackathons, and apply for open roles.</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">1. Account Credentials</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username *</label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                    <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Email Address *</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Password *</label>
+                                {{ form.password }}
+                                {% if form.password.errors %}
+                                    <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.confirm_password.id_for_label }}" class="form-label fw-semibold">Confirm Password *</label>
+                                {{ form.confirm_password }}
+                                {% if form.confirm_password.errors %}
+                                    <div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">2. Student Profile & Skills</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label for="{{ form.full_name.id_for_label }}" class="form-label fw-semibold">Full Name *</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.college.id_for_label }}" class="form-label fw-semibold">College / University *</label>
+                                {{ form.college }}
+                                {% if form.college.errors %}
+                                    <div class="text-danger small mt-1">{{ form.college.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.course.id_for_label }}" class="form-label fw-semibold">Course / Degree *</label>
+                                {{ form.course }}
+                                {% if form.course.errors %}
+                                    <div class="text-danger small mt-1">{{ form.course.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-12">
+                                <label for="{{ form.skills.id_for_label }}" class="form-label fw-semibold">Technical & Design Skills *</label>
+                                {{ form.skills }}
+                                <div class="form-text">Enter comma-separated skills (e.g. <code>Python, Django, React, Figma, SQL</code>).</div>
+                                {% if form.skills.errors %}
+                                    <div class="text-danger small mt-1">{{ form.skills.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-12">
+                                <label for="{{ form.bio.id_for_label }}" class="form-label fw-semibold">Short Bio (Optional)</label>
+                                {{ form.bio }}
+                                {% if form.bio.errors %}
+                                    <div class="text-danger small mt-1">{{ form.bio.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                                Complete Registration
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <span class="text-muted">Already have an account?</span>
+                        <a href="{% url 'login' %}" class="fw-semibold text-primary text-decoration-none ms-1">Log in here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

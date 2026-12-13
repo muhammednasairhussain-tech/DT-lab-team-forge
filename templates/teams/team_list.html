@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Teams — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header & Action -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-people text-primary me-2"></i>Student Teams</h2>
+            <p class="text-muted mb-0">Discover teams preparing for hackathons, review their rosters, and see who's recruiting.</p>
+        </div>
+        <div>
+            <a href="{% url 'team_create' %}" class="btn btn-primary fw-medium px-3">
+                <i class="bi bi-plus-circle me-1"></i> Create a Team
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search team name, description, leader...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="hackathon" class="form-select">
+                    <option value="">All Hackathons</option>
+                    {% for h in hackathons %}
+                        <option value="{{ h.id }}" {% if selected_hackathon == h.id|stringformat:"s" %}selected{% endif %}>
+                            {{ h.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 fw-medium">Filter</button>
+                {% if query or selected_hackathon %}
+                    <a href="{% url 'team_list' %}" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Teams Grid -->
+    {% if teams %}
+        <div class="row g-4">
+            {% for team in teams %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border shadow-sm p-3 card-hover-lift">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold mb-0 text-dark">{{ team.name }}</h5>
+                                <span class="badge bg-secondary">
+                                    {{ team.members.count }} member{{ team.members.count|pluralize }}
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-trophy text-warning me-1"></i>
+                                <a href="{% url 'hackathon_detail' team.hackathon.pk %}" class="text-decoration-none text-muted">
+                                    {{ team.hackathon.title }}
+                                </a>
+                            </p>
+                            <p class="text-secondary small flex-grow-1">
+                                {{ team.description|truncatewords:20 }}
+                            </p>
+
+                            <div class="border-top pt-3 mt-2 d-flex justify-content-between align-items-center">
+                                <div class="small text-muted">
+                                    <span>Leader: </span>
+                                    <a href="{% url 'user_profile' team.leader.username %}" class="fw-semibold text-dark text-decoration-none">
+                                        {{ team.leader.username }}
+                                    </a>
+                                </div>
+                                <a href="{% url 'team_detail' team.pk %}" class="btn btn-outline-primary btn-sm px-3">
+                                    View Roster
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-light border text-center py-5">
+            <i class="bi bi-people text-muted fs-1 d-block mb-3"></i>
+            <h5 class="fw-bold">No Teams Found</h5>
+            <p class="text-muted">No teams match your search criteria. Be the first to start a team!</p>
+            <a href="{% url 'team_create' %}" class="btn btn-primary btn-sm">Create a Team</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Create a Team — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-primary text-white p-4">
+                    <h3 class="fw-bold mb-1"><i class="bi bi-plus-circle me-2"></i>Create a New Team</h3>
+                    <p class="text-white-50 mb-0">Register your team for a hackathon. As creator, you will automatically become the team leader.</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">Team Name *</label>
+                            {{ form.name }}
+                            <div class="form-text">Choose a unique, creative team moniker (e.g. <em>Algorithm Alchemists</em>).</div>
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.hackathon.id_for_label }}" class="form-label fw-semibold">Target Hackathon *</label>
+                            {{ form.hackathon }}
+                            <div class="form-text">Select which competition or event your team will be competing in.</div>
+                            {% if form.hackathon.errors %}
+                                <div class="text-danger small mt-1">{{ form.hackathon.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Team Overview & Project Goal *</label>
+                            {{ form.description }}
+                            <div class="form-text">Briefly explain what kind of project you plan to build and the team's working style.</div>
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4 fw-medium">Create Team</button>
+                            <a href="{% url 'team_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Post New Vacancy for {{ team.name }} — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-success text-white p-4">
+                    <h3 class="fw-bold mb-1"><i class="bi bi-briefcase-fill me-2"></i>Post a Vacancy for {{ team.name }}</h3>
+                    <p class="text-white-50 mb-0">Specify the role, skills needed, and openings available for your team.</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Role / Position Title *</label>
+                            {{ form.title }}
+                            <div class="form-text">e.g. <em>Backend Developer</em>, <em>Computer Vision Specialist</em>, <em>UI/UX Designer</em></div>
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.required_skills.id_for_label }}" class="form-label fw-semibold">Required Skills (Comma-separated) *</label>
+                            {{ form.required_skills }}
+                            <div class="form-text">e.g. <em>Python, Django, PostgreSQL, Docker</em></div>
+                            {% if form.required_skills.errors %}
+                                <div class="text-danger small mt-1">{{ form.required_skills.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.openings.id_for_label }}" class="form-label fw-semibold">Number of Openings *</label>
+                                {{ form.openings }}
+                                {% if form.openings.errors %}
+                                    <div class="text-danger small mt-1">{{ form.openings.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">Status *</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Role Description & What You Expect *</label>
+                            {{ form.description }}
+                            <div class="form-text">Describe the project sub-module, tasks, and what experience you're looking for.</div>
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success px-4 fw-medium">Publish Vacancy</button>
+                            <a href="{% url 'team_detail' team.pk %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

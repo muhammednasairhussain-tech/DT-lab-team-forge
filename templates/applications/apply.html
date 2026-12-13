@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ vacancy.title }} — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="bg-primary text-white p-4">
+                    <span class="badge bg-light text-primary px-3 py-1 rounded-pill mb-2">Application Form</span>
+                    <h3 class="fw-bold mb-1">Apply for: {{ vacancy.title }}</h3>
+                    <p class="text-white-50 mb-0">Team: {{ vacancy.team.name }} &bull; {{ vacancy.team.hackathon.title }}</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <!-- Vacancy Summary Callout -->
+                    <div class="bg-light p-3 rounded-3 mb-4 border">
+                        <h6 class="fw-bold mb-1 text-dark">Position Details:</h6>
+                        <div class="mb-2">
+                            <span class="small text-muted me-2">Required Skills:</span>
+                            {% for skill in vacancy.skills_list %}
+                                <span class="skill-badge" style="font-size: 0.75rem;">{{ skill }}</span>
+                            {% empty %}
+                                <span class="text-muted small">None specified</span>
+                            {% endfor %}
+                        </div>
+                        <p class="small text-secondary mb-0">{{ vacancy.description|truncatewords:30 }}</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.message.id_for_label }}" class="form-label fw-semibold">
+                                Application Message / Pitch *
+                            </label>
+                            {{ form.message }}
+                            <div class="form-text">
+                                Highlight your relevant experience, GitHub / project links, and why you're enthusiastic about joining <strong>{{ vacancy.team.name }}</strong>.
+                            </div>
+                            {% if form.message.errors %}
+                                <div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4 fw-medium">
+                                <i class="bi bi-send me-1"></i> Submit Application
+                            </button>
+                            <a href="{% url 'vacancy_detail' vacancy.pk %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

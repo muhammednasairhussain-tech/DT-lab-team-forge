@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hackathon.title }} — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Back link -->
+    <div class="mb-3">
+        <a href="{% url 'hackathon_list' %}" class="text-decoration-none text-muted small">
+            <i class="bi bi-arrow-left me-1"></i> Back to Hackathons
+        </a>
+    </div>
+
+    <!-- Hackathon Header Card -->
+    <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-1 mb-2">
+                    <i class="bi bi-geo-alt me-1"></i>{{ hackathon.location }}
+                </span>
+                <h1 class="fw-bold mb-2">{{ hackathon.title }}</h1>
+                <p class="text-muted fs-6 mb-3">
+                    Organized by <strong class="text-dark">{{ hackathon.organizer }}</strong>
+                </p>
+                <div class="text-secondary mb-4">
+                    {{ hackathon.description|linebreaks }}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'team_create' %}?hackathon={{ hackathon.pk }}" class="btn btn-primary px-4 fw-semibold">
+                        <i class="bi bi-plus-circle me-2"></i>Create Team for this Event
+                    </a>
+                    {% if hackathon.website %}
+                        <a href="{{ hackathon.website }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary px-3">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Official Website
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="bg-light p-4 rounded-4 border">
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Event Overview</h6>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Start Date</small>
+                        <strong>{{ hackathon.start_date|date:"F d, Y" }}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">End Date</small>
+                        <strong>{{ hackathon.end_date|date:"F d, Y" }}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block text-danger">Registration Deadline</small>
+                        <strong class="text-danger">{{ hackathon.registration_deadline|date:"F d, Y" }}</strong>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block">Location / Venue</small>
+                        <strong>{{ hackathon.location }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teams formed for this Hackathon -->
+    <div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Participating Teams ({{ teams.count }})</h3>
+                <p class="text-muted mb-0">Browse teams formed for this hackathon or view their open vacancies.</p>
+            </div>
+            <a href="{% url 'team_create' %}?hackathon={{ hackathon.pk }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Form Team
+            </a>
+        </div>
+
+        {% if teams %}
+            <div class="row g-4">
+                {% for team in teams %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border shadow-sm p-3 card-hover-lift">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="fw-bold mb-1">{{ team.name }}</h5>
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-star-fill text-warning me-1"></i>Leader:
+                                    <a href="{% url 'user_profile' team.leader.username %}" class="text-decoration-none">
+                                        {{ team.leader.username }}
+                                    </a>
+                                </p>
+                                <p class="text-secondary small flex-grow-1">
+                                    {{ team.description|truncatewords:18 }}
+                                </p>
+                                <div class="bg-light p-2 rounded mb-3 small d-flex justify-content-between">
+                                    <span><i class="bi bi-people me-1"></i> {{ team.members.count }} member{{ team.members.count|pluralize }}</span>
+                                    <span><i class="bi bi-briefcase me-1"></i> {{ team.vacancies.count }} role{{ team.vacancies.count|pluralize }} posted</span>
+                                </div>
+                                <a href="{% url 'team_detail' team.pk %}" class="btn btn-outline-primary btn-sm w-100 fw-medium">
+                                    View Team & Vacancies
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-light border text-center py-5">
+                <p class="text-muted mb-2">No teams have registered for this hackathon yet.</p>
+                <a href="{% url 'team_create' %}?hackathon={{ hackathon.pk }}" class="btn btn-primary btn-sm">Be the first to create a team</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

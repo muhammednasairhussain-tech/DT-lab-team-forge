@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-bottom p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="fw-bold mb-1">Edit Student Profile</h4>
+                            <p class="text-muted small mb-0">Keep your academic and skill information up to date so leaders can find you.</p>
+                        </div>
+                        <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                    </div>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.full_name.id_for_label }}" class="form-label fw-semibold">Full Name *</label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.college.id_for_label }}" class="form-label fw-semibold">College / University *</label>
+                                {{ form.college }}
+                                {% if form.college.errors %}
+                                    <div class="text-danger small mt-1">{{ form.college.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.course.id_for_label }}" class="form-label fw-semibold">Course / Degree *</label>
+                                {{ form.course }}
+                                {% if form.course.errors %}
+                                    <div class="text-danger small mt-1">{{ form.course.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.skills.id_for_label }}" class="form-label fw-semibold">Skills (Comma-separated) *</label>
+                            {{ form.skills }}
+                            <div class="form-text">Example: <code>Python, Django, React, SQL, Machine Learning, UI/UX</code></div>
+                            {% if form.skills.errors %}
+                                <div class="text-danger small mt-1">{{ form.skills.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.bio.id_for_label }}" class="form-label fw-semibold">Bio / About Me</label>
+                            {{ form.bio }}
+                            {% if form.bio.errors %}
+                                <div class="text-danger small mt-1">{{ form.bio.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4 fw-medium">Save Changes</button>
+                            <a href="{% url 'profile' %}" class="btn btn-outline-secondary px-4">Back to Profile</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-inbox-fill text-primary me-2"></i>My Applications</h2>
+            <p class="text-muted mb-0">Track the status of your applications to join student teams.</p>
+        </div>
+        <a href="{% url 'vacancy_list' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-search me-1"></i> Explore More Vacancies
+        </a>
+    </div>
+
+    {% if applications %}
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Role / Vacancy</th>
+                            <th>Team</th>
+                            <th>Hackathon</th>
+                            <th>Date Applied</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold">
+                                        <a href="{% url 'vacancy_detail' app.vacancy.pk %}" class="text-dark text-decoration-none">
+                                            {{ app.vacancy.title }}
+                                        </a>
+                                    </div>
+                                    <small class="text-muted text-truncate d-inline-block" style="max-width: 250px;">
+                                        "{{ app.message }}"
+                                    </small>
+                                </td>
+                                <td>
+                                    <a href="{% url 'team_detail' app.vacancy.team.pk %}" class="text-primary fw-medium text-decoration-none">
+                                        {{ app.vacancy.team.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="small text-muted">{{ app.vacancy.team.hackathon.title }}</span>
+                                </td>
+                                <td>
+                                    <span class="small text-muted">{{ app.applied_at|date:"M d, Y" }}</span>
+                                </td>
+                                <td>
+                                    {% if app.status == 'pending' %}
+                                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
+                                            <i class="bi bi-clock-history me-1"></i> Pending
+                                        </span>
+                                    {% elif app.status == 'accepted' %}
+                                        <span class="badge rounded-pill bg-success px-3 py-2">
+                                            <i class="bi bi-check-circle me-1"></i> Accepted
+                                        </span>
+                                    {% elif app.status == 'rejected' %}
+                                        <span class="badge rounded-pill bg-danger px-3 py-2">
+                                            <i class="bi bi-x-circle me-1"></i> Rejected
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if app.status == 'accepted' %}
+                                        <a href="{% url 'team_detail' app.vacancy.team.pk %}" class="btn btn-sm btn-outline-success">
+                                            Go to Team
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'vacancy_detail' app.vacancy.pk %}" class="btn btn-sm btn-outline-secondary">
+                                            View Vacancy
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-send-x text-muted fs-1 mb-3"></i>
+            <h4 class="fw-bold">No Applications Yet</h4>
+            <p class="text-muted mb-4">You haven't applied to any teams yet. Check out open vacancies and find your perfect hackathon match!</p>
+            <div>
+                <a href="{% url 'vacancy_list' %}" class="btn btn-primary px-4 fw-medium">Find Open Vacancies</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

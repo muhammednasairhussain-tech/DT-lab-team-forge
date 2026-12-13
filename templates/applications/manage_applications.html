@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Applications — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-person-check text-primary me-2"></i>Review Candidate Applications</h2>
+            <p class="text-muted mb-0">Evaluate candidates, review their academic profile & skills, and accept teammates.</p>
+        </div>
+        {% if led_teams.count > 1 %}
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-filter me-1"></i>
+                    {% if current_team %}Filter: {{ current_team.name }}{% else %}All My Teams{% endif %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item" href="{% url 'manage_applications' %}">All My Teams</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    {% for t in led_teams %}
+                        <li><a class="dropdown-item" href="{% url 'manage_team_applications' t.pk %}">{{ t.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if applications %}
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Applicant</th>
+                            <th>College & Course</th>
+                            <th>Skills</th>
+                            <th>Role & Team</th>
+                            <th>Pitch / Message</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Decide</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; min-width: 38px;">
+                                            {{ app.student.username|make_list|first|upper }}
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'user_profile' app.student.username %}" class="fw-bold text-dark text-decoration-none">
+                                                {{ app.student.profile.full_name|default:app.student.username }}
+                                            </a>
+                                            <div class="small text-muted">@{{ app.student.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small fw-semibold">{{ app.student.profile.college }}</div>
+                                    <div class="small text-muted">{{ app.student.profile.course }}</div>
+                                </td>
+                                <td style="max-width: 200px;">
+                                    {% for skill in app.student.profile.skills_list %}
+                                        <span class="skill-badge" style="font-size: 0.75rem; padding: 2px 6px;">{{ skill }}</span>
+                                    {% empty %}
+                                        <span class="text-muted small">None</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">
+                                        <a href="{% url 'vacancy_detail' app.vacancy.pk %}" class="text-dark text-decoration-none">
+                                            {{ app.vacancy.title }}
+                                        </a>
+                                    </div>
+                                    <small class="text-muted">
+                                        <a href="{% url 'team_detail' app.vacancy.team.pk %}" class="text-primary text-decoration-none">
+                                            {{ app.vacancy.team.name }}
+                                        </a>
+                                    </small>
+                                </td>
+                                <td style="max-width: 250px;">
+                                    <p class="small text-secondary mb-1" style="line-height: 1.4;">{{ app.message }}</p>
+                                    <small class="text-muted">{{ app.applied_at|date:"M d, Y" }}</small>
+                                </td>
+                                <td>
+                                    {% if app.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark px-2 py-1">Pending</span>
+                                    {% elif app.status == 'accepted' %}
+                                        <span class="badge bg-success px-2 py-1">Accepted</span>
+                                    {% elif app.status == 'rejected' %}
+                                        <span class="badge bg-danger px-2 py-1">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if app.status == 'pending' %}
+                                        <div class="d-flex justify-content-end gap-1">
+                                            <!-- Accept form -->
+                                            <form method="post" action="{% url 'accept_application' app.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm px-3 fw-medium" title="Accept Applicant">
+                                                    <i class="bi bi-check-lg me-1"></i> Accept
+                                                </button>
+                                            </form>
+
+                                            <!-- Reject form -->
+                                            <form method="post" action="{% url 'reject_application' app.pk %}" onsubmit="return confirm('Are you sure you want to decline this applicant?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-danger btn-sm px-2" title="Decline Applicant">
+                                                    <i class="bi bi-x-lg"></i> Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">Decided</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-inbox text-muted fs-1 mb-3"></i>
+            <h4 class="fw-bold">No Candidate Applications Yet</h4>
+            <p class="text-muted mb-0">When students apply to your open vacancies, their applications will show up here for your review.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Vacancies & Open Roles — TeamForge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-briefcase text-primary me-2"></i>Find Team Openings</h2>
+            <p class="text-muted mb-0">Browse open positions across hackathon teams looking for your skills.</p>
+        </div>
+        {% if user.is_authenticated and user.led_teams.exists %}
+            <a href="{% url 'my_teams' %}" class="btn btn-outline-primary btn-sm fw-medium">
+                <i class="bi bi-plus-circle me-1"></i> Post Vacancy for My Team
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-muted">Keyword (Role, Team, Event)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="e.g. Backend, AI, Team Alpha...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Specific Skill</label>
+                <input type="text" name="skill" value="{{ skill_filter }}" class="form-control" placeholder="e.g. Python, React">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Status</label>
+                <select name="status" class="form-select">
+                    <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open Roles</option>
+                    <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed Roles</option>
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Roles</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 fw-medium">Search</button>
+                {% if query or skill_filter or status_filter != 'open' %}
+                    <a href="{% url 'vacancy_list' %}" class="btn btn-outline-secondary" title="Reset Filters"><i class="bi bi-x-lg"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Vacancies List / Cards -->
+    {% if vacancies %}
+        <div class="row g-4">
+            {% for vacancy in vacancies %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border shadow-sm p-3 card-hover-lift">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold mb-0 text-dark">{{ vacancy.title }}</h5>
+                                {% if vacancy.is_open %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                                        {{ vacancy.openings }} spot{{ vacancy.openings|pluralize }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% endif %}
+                            </div>
+
+                            <p class="small text-muted mb-1">
+                                <i class="bi bi-people me-1"></i>Team:
+                                <a href="{% url 'team_detail' vacancy.team.pk %}" class="text-dark fw-semibold text-decoration-none">
+                                    {{ vacancy.team.name }}
+                                </a>
+                            </p>
+                            <p class="small text-muted mb-3">
+                                <i class="bi bi-trophy text-warning me-1"></i>
+                                <a href="{% url 'hackathon_detail' vacancy.team.hackathon.pk %}" class="text-muted text-decoration-none">
+                                    {{ vacancy.team.hackathon.title }}
+                                </a>
+                            </p>
+
+                            <!-- Required Skills -->
+                            <div class="mb-3">
+                                <div class="small fw-semibold text-muted mb-1">Required Skills:</div>
+                                <div>
+                                    {% for skill in vacancy.skills_list %}
+                                        <a href="{% url 'vacancy_list' %}?skill={{ skill }}" class="skill-badge text-decoration-none">{{ skill }}</a>
+                                    {% empty %}
+                                        <span class="text-muted small">No specific skills listed</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <p class="text-secondary small flex-grow-1">
+                                {{ vacancy.description|truncatewords:20 }}
+                            </p>
+
+                            <div class="pt-3 border-top mt-auto d-flex justify-content-between align-items-center">
+                                <small class="text-muted">{{ vacancy.created_at|date:"M d, Y" }}</small>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'vacancy_detail' vacancy.pk %}" class="btn btn-outline-primary btn-sm px-3">
+                                        Details
+                                    </a>
+                                    {% if vacancy.is_open %}
+                                        <a href="{% url 'apply_to_vacancy' vacancy.pk %}" class="btn btn-primary btn-sm px-3">
+                                            Apply
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-light border text-center py-5">
+            <i class="bi bi-briefcase text-muted fs-1 d-block mb-3"></i>
+            <h5 class="fw-bold">No Vacancies Found</h5>
+            <p class="text-muted">No open roles match your current filters. Try searching for other skills or keywords.</p>
+            <a href="{% url 'vacancy_list' %}" class="btn btn-primary btn-sm">Clear Filters</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

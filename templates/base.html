@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TeamForge — Find Teammates, Build Great Projects{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top py-3 border-bottom">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <i class="bi bi-hammer text-primary fs-3"></i>
+                <span class="fs-4 fw-bold">TeamForge</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <!-- Left Nav Links -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'hackathons' in request.path %}active{% endif %}" href="{% url 'hackathon_list' %}">Hackathons</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'teams' in request.path and 'my-teams' not in request.path %}active{% endif %}" href="{% url 'team_list' %}">Teams</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'vacancies' in request.path %}active{% endif %}" href="{% url 'vacancy_list' %}">Vacancies</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'my-teams' in request.path %}active{% endif %}" href="{% url 'my_teams' %}">My Teams</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'my-applications' in request.path %}active{% endif %}" href="{% url 'my_applications' %}">My Applications</a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <!-- Right Nav Links -->
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    {% if user.is_authenticated %}
+                        <!-- Notifications link -->
+                        <li class="nav-item">
+                            <a class="nav-link position-relative px-2" href="{% url 'notification_list' %}" title="Notifications">
+                                <i class="bi bi-bell fs-5"></i>
+                                {% if unread_notifications_count > 0 %}
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.7rem;">
+                                        {{ unread_notifications_count }}
+                                    </span>
+                                {% endif %}
+                            </a>
+                        </li>
+
+                        <!-- Profile Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle fs-5 text-primary"></i>
+                                <span>{{ user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
+                                <li>
+                                    <h6 class="dropdown-header text-truncate" style="max-width: 200px;">
+                                        Signed in as <strong>{{ user.username }}</strong>
+                                    </h6>
+                                </li>
+                                <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'profile_edit' %}"><i class="bi bi-gear me-2"></i>Edit Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'manage_applications' %}"><i class="bi bi-inbox me-2"></i>Manage Applications</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm px-3 py-2 fw-medium" href="{% url 'register' %}">Get Started</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Django Messages Container -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                    <div class="d-flex align-items-center">
+                        {% if message.tags == 'success' %}
+                            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                        {% elif message.tags == 'danger' or message.tags == 'error' %}
+                            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="bi bi-exclamation-circle-fill me-2 fs-5"></i>
+                        {% else %}
+                            <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                        {% endif %}
+                        <div>{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-5 col-md-6">
+                    <h5 class="text-white fw-bold d-flex align-items-center gap-2">
+                        <i class="bi bi-hammer text-primary"></i> TeamForge
+                    </h5>
+                    <p class="small text-muted mb-3">
+                        The ultimate student platform for hackathons, engineering projects, and technical competitions. Connect with passionate peers and assemble winning teams.
+                    </p>
+                    <p class="small text-muted mb-0">&copy; {% now "Y" %} TeamForge. Built for student creators.</p>
+                </div>
+                <div class="col-lg-3 col-md-3">
+                    <h6 class="text-white fw-semibold mb-3">Quick Navigation</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="{% url 'hackathon_list' %}">Browse Hackathons</a></li>
+                        <li class="mb-2"><a href="{% url 'team_list' %}">Discover Teams</a></li>
+                        <li class="mb-2"><a href="{% url 'vacancy_list' %}">Open Roles & Vacancies</a></li>
+                        <li class="mb-2"><a href="{% url 'team_create' %}">Create a Team</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-3">
+                    <h6 class="text-white fw-semibold mb-3">Community & Admin</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="/admin/">Django Admin Panel</a></li>
+                        <li class="mb-2"><a href="{% url 'register' %}">Student Registration</a></li>
+                        <li class="mb-2"><a href="{% url 'login' %}">Student Login</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
